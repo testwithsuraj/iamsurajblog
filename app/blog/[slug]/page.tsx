@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator"
 import { Navbar } from "@/components/blog/navbar"
 import { Footer } from "@/components/blog/footer"
 import { Reveal } from "@/components/blog/reveal"
+import { ArticleContent } from "@/components/blog/article-content"
 import { ArticleReadTracker } from "@/components/analytics/article-read-tracker"
 
 export function generateStaticParams() {
@@ -221,11 +222,7 @@ export default async function BlogPostPage({
             <Separator className="mb-8" />
 
             <Reveal delayMs={200}>
-              <div className="flex max-w-4xl flex-col gap-5 text-sm leading-7 text-foreground/90 sm:text-base sm:leading-8">
-                {post.content.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
-              </div>
+              <ArticleContent blocks={post.content} />
             </Reveal>
           </div>
         </article>
