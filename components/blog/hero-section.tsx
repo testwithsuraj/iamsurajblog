@@ -18,11 +18,6 @@ export function HeroSection() {
   const [activeIndex, setActiveIndex] = React.useState(0)
 
   React.useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-    if (prefersReducedMotion) return
-
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % HERO_CONFIG.rotatingWords.length)
     }, 1500)
@@ -57,7 +52,7 @@ export function HeroSection() {
           <Icon className={cn("size-7 shrink-0 sm:size-9", current.iconClass)} />
           <span
             className={cn(
-              "bg-gradient-to-r bg-[length:200%_100%] bg-clip-text pb-1 text-transparent animate-[text-shimmer_2.4s_linear_infinite] motion-reduce:animate-none",
+              "bg-gradient-to-r bg-[length:200%_100%] bg-clip-text pb-1 text-transparent animate-[text-shimmer_2.4s_linear_infinite]",
               current.textClass
             )}
           >
