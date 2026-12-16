@@ -14,16 +14,44 @@ import {
 const POSTHOG_TOKEN =
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ||
   process.env.NEXT_PUBLIC_POSTHOG_KEY
-const POSTHOG_HOST =
+const POSTHOG_UI_HOST =
   process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
 const CLARITY_ID = "zu1qshu3pk"
 
-function PostHogPageviewTracker() {
+let posthogInitialized = false
+
+function ensurePostHogInitialized(consent: CookieConsentChoice) {
+  if (!POSTHOG_TOKEN || typeof window === "undefined") return false
+
+  const persistence =
+    consent === "accepted" ? "localStorage+cookie" : "memory"
+
+  if (!posthogInitialized) {
+    posthog.init(POSTHOG_TOKEN, {
+      api_host: "/ingest",
+      ui_host: POSTHOG_UI_HOST,
+      person_profiles: "identified_only",
+      capture_pageview: false,
+      capture_pageleave: true,
+      capture_exceptions: true,
+      persistence,
+      respect_dnt: true,
+    })
+    posthogInitialized = true
+  } else {
+    posthog.set_config({ persistence })
+  }
+
+  return true
+}
+
+function PostHogPageviewTracker({ consent }: { consent: CookieConsentChoice }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   React.useEffect(() => {
-    if (!POSTHOG_TOKEN || !pathname) return
+    if (!pathname) return
+    if (!ensurePostHogInitialized(consent)) return
 
     const search = searchParams?.toString()
     const url = search
@@ -31,7 +59,7 @@ function PostHogPageviewTracker() {
       : `${window.location.origin}${pathname}`
 
     posthog.capture("$pageview", { $current_url: url })
-  }, [pathname, searchParams])
+  }, [pathname, searchParams, consent])
 
   return null
 }
@@ -53,35 +81,16 @@ export function AnalyticsProvider() {
     getCookieConsent,
     getServerConsent
   )
-  const initializedRef = React.useRef(false)
 
   React.useEffect(() => {
-    if (!POSTHOG_TOKEN) return
-
-    if (!initializedRef.current) {
-      posthog.init(POSTHOG_TOKEN, {
-        api_host: POSTHOG_HOST,
-        person_profiles: "identified_only",
-        capture_pageview: false,
-        capture_pageleave: true,
-        capture_exceptions: true,
-        persistence: consent === "accepted" ? "localStorage+cookie" : "memory",
-        respect_dnt: true,
-      })
-      initializedRef.current = true
-      return
-    }
-
-    posthog.set_config({
-      persistence: consent === "accepted" ? "localStorage+cookie" : "memory",
-    })
+    ensurePostHogInitialized(consent)
   }, [consent])
 
   return (
     <>
       {POSTHOG_TOKEN ? (
         <React.Suspense fallback={null}>
-          <PostHogPageviewTracker />
+          <PostHogPageviewTracker consent={consent} />
         </React.Suspense>
       ) : null}
 
