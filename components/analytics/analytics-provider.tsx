@@ -19,9 +19,20 @@ const POSTHOG_UI_HOST =
 const CLARITY_ID = "zu1qshu3pk"
 
 let posthogInitialized = false
+let warnedMissingToken = false
 
 function ensurePostHogInitialized(consent: CookieConsentChoice) {
-  if (!POSTHOG_TOKEN || typeof window === "undefined") return false
+  if (typeof window === "undefined") return false
+
+  if (!POSTHOG_TOKEN) {
+    if (process.env.NODE_ENV === "development" && !warnedMissingToken) {
+      warnedMissingToken = true
+      console.error(
+        "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured"
+      )
+    }
+    return false
+  }
 
   const persistence =
     consent === "accepted" ? "localStorage+cookie" : "memory"

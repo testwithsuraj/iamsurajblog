@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 
 import { getDb } from "@/lib/db"
+import { flushLogs, logEvent } from "@/lib/posthog-logs"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const TIMEZONE_REGEX = /^[A-Za-z0-9_/+ -]{1,64}$/
@@ -39,6 +40,10 @@ export async function POST(request: Request) {
       "unknown"
 
     if (isRateLimited(clientIp)) {
+      logEvent("warn", "Newsletter subscribe rate limited", {
+        endpoint: "/api/subscribe",
+      })
+      after(flushLogs)
       return NextResponse.json(
         { ok: false, error: "Too many requests. Please try again shortly." },
         { status: 429, headers: { "Cache-Control": "no-store" } }
@@ -96,12 +101,23 @@ export async function POST(request: Request) {
           consent = TRUE
     `
 
+    logEvent("info", "Newsletter subscriber saved", {
+      endpoint: "/api/subscribe",
+      has_timezone: timezone !== null,
+    })
+    after(flushLogs)
+
     return NextResponse.json(
       { ok: true, message: "Added. You are on the list." },
       { status: 200, headers: { "Cache-Control": "no-store" } }
     )
   } catch (error) {
     console.error("Subscribe API error:", error)
+    logEvent("error", "Newsletter subscribe failed", {
+      endpoint: "/api/subscribe",
+      error_type: error instanceof Error ? error.name : "unknown",
+    })
+    after(flushLogs)
     return NextResponse.json(
       { ok: false, error: "Unable to save right now. Please try again." },
       { status: 500, headers: { "Cache-Control": "no-store" } }
