@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react"
 
 import { CATEGORY_BADGE_STYLES, type BlogPost } from "@/config/blog"
 import { cn } from "@/lib/utils"
+import { trackEvent } from "@/lib/analytics"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
 import {
@@ -40,7 +41,14 @@ export function BlogCard({
     >
       <Link
         href={`/blog/${post.slug}`}
-        onClick={() => setNavigating(true)}
+        onClick={() => {
+          setNavigating(true)
+          trackEvent("article_opened", {
+            slug: post.slug,
+            category: post.category,
+            position: index,
+          })
+        }}
         className="group/card block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Card className="relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-xl border border-border/45 bg-transparent p-5 ring-0 transition-colors duration-300 has-data-[slot=card-footer]:pb-5 group-hover/card:border-border/80 sm:p-6 sm:has-data-[slot=card-footer]:pb-6">
