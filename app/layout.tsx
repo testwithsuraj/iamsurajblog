@@ -64,6 +64,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "CHF7BJ44V7AkjAMrw3j0Yh1TG4m7NJTTBYFgLrxonrA",
+    other: {
+      "msvalidate.01": "7B99850AC9F1BD3B1EA12890E704D9E3",
+    },
   },
 }
 
