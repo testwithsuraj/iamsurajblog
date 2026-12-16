@@ -39,15 +39,15 @@ function getLogger(): Logger | null {
   loggerProvider = new LoggerProvider({
     resource: resourceFromAttributes({ "service.name": SERVICE_NAME }),
     processors: [
-      new BatchLogRecordProcessor(
-        new OTLPLogExporter({
+      new BatchLogRecordProcessor({
+        exporter: new OTLPLogExporter({
           url,
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
-        })
-      ),
+        }),
+      }),
     ],
   })
   // Taken from the provider we construct, not the global logs API.
