@@ -22,9 +22,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [popupOpen, setPopupOpen] = React.useState(false)
   const [email, setEmail] = React.useState("")
+  const [website, setWebsite] = React.useState("")
   const [consent, setConsent] = React.useState(true)
   const [submitting, setSubmitting] = React.useState(false)
   const [subscribed, setSubscribed] = React.useState(false)
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (!popupOpen) return
@@ -41,16 +43,38 @@ export function Navbar() {
     setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
-  function handleSubscribe(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubscribe(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!email.trim() || submitting) return
 
     setSubmitting(true)
-    setTimeout(() => {
-      setSubmitting(false)
+    setErrorMessage(null)
+
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, timezone, website }),
+      })
+
+      const data = (await response.json()) as {
+        ok?: boolean
+        error?: string
+      }
+
+      if (!response.ok || !data.ok) {
+        setErrorMessage(data.error ?? "Unable to save right now.")
+        return
+      }
+
       setSubscribed(true)
       setEmail("")
-    }, 650)
+    } catch {
+      setErrorMessage("Network error. Please try again.")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -94,11 +118,21 @@ export function Navbar() {
 
           {/* Right Controls: [Desktop Email Input] -> [Get posts Button] -> [Theme Toggle] */}
           <div className="flex items-center gap-2">
-            {/* Desktop inline email + Get posts */}
+            {/* Desktop inline email + Notify me */}
             <form
               onSubmit={handleSubscribe}
               className="hidden items-center gap-2 md:flex"
             >
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                aria-hidden="true"
+                className="sr-only"
+              />
               <div className="flex h-8 w-44 items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 lg:w-52">
                 <Mail className="size-3.5 shrink-0 text-muted-foreground" />
                 <input
@@ -108,12 +142,16 @@ export function Navbar() {
                   onChange={(e) => {
                     setEmail(e.target.value)
                     if (subscribed) setSubscribed(false)
+                    if (errorMessage) setErrorMessage(null)
                   }}
                   placeholder={
                     subscribed
-                      ? "Subscribed!"
-                      : HERO_CONFIG.subscribe.placeholder
+                      ? "Saved!"
+                      : errorMessage
+                        ? "Try again"
+                        : HERO_CONFIG.subscribe.placeholder
                   }
+                  title={errorMessage ?? undefined}
                   aria-label="Email address"
                   className="h-full min-w-0 flex-1 border-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none focus:outline-none focus:ring-0"
                 />
@@ -262,6 +300,16 @@ export function Navbar() {
             </div>
 
             <form onSubmit={handleSubscribe} className="mt-4 flex flex-col gap-3">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                aria-hidden="true"
+                className="sr-only"
+              />
               <div className="flex h-10 items-center gap-2.5 rounded-full border border-border/70 bg-background/60 px-3.5">
                 <Mail className="size-4 shrink-0 text-muted-foreground" />
                 <input
@@ -272,6 +320,7 @@ export function Navbar() {
                   onChange={(e) => {
                     setEmail(e.target.value)
                     if (subscribed) setSubscribed(false)
+                    if (errorMessage) setErrorMessage(null)
                   }}
                   placeholder={HERO_CONFIG.subscribe.placeholder}
                   aria-label="Email address"
@@ -306,6 +355,12 @@ export function Navbar() {
                 </span>
               </Button>
             </form>
+
+            {errorMessage && (
+              <p className="mt-3 text-xs font-medium text-destructive">
+                {errorMessage}
+              </p>
+            )}
 
             {subscribed && (
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary">

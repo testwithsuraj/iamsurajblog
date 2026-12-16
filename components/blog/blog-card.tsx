@@ -62,7 +62,7 @@ export function BlogCard({
               />
             </div>
 
-            <CardHeader className="flex flex-col items-start gap-2 p-0 text-left">
+            <CardHeader className="flex flex-col items-start gap-2.5 p-0 text-left">
               <div className="flex w-full items-center justify-between gap-2">
                 <Badge
                   variant="outline"
@@ -78,13 +78,15 @@ export function BlogCard({
                 </span>
               </div>
 
-              <CardTitle className="line-clamp-2 min-h-[2.5rem] font-heading text-sm leading-snug font-semibold tracking-tight text-foreground sm:text-base">
-                {post.title}
-              </CardTitle>
+              <div className="flex flex-col gap-1.5">
+                <CardTitle className="line-clamp-2 font-heading text-sm leading-snug font-semibold tracking-tight text-foreground sm:text-base">
+                  {post.title}
+                </CardTitle>
 
-              <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                {post.subtitle}
-              </p>
+                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  {post.subtitle}
+                </p>
+              </div>
             </CardHeader>
           </div>
 

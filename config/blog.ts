@@ -96,7 +96,7 @@ export const HERO_CONFIG = {
     popupDescription:
       "Get short write-ups on Next.js, UI architecture, and real bugs I fix while building web apps. No spam, and you can opt out anytime.",
     consentLabel: "Yes, email me when a new post is published.",
-    successMessage: "Added. You will get an email when the next post goes live.",
+    successMessage: "Added. You are on the list for upcoming posts.",
   },
 } as const
 
