@@ -1,21 +1,34 @@
-# Next.js template
+# Suraj Blog
 
-This is a Next.js template with shadcn/ui.
+Personal engineering and design blog for **Suraj Blog** ([blog.iamsuraj.me](https://blog.iamsuraj.me)), built with Next.js 16, React 19, Tailwind CSS v4, and `shadcn/ui`.
 
-## Adding components
+## Features
 
-To add components to your app, run the following command:
+- **Single-File Content Config:** Update site metadata, hero copy, rotating keywords, categories, and posts in `config/blog.ts`.
+- **Responsive 4-Column Editorial Grid:** Individual bordered cards with inset hover fills, color-coded category badges, and section-level scroll reveals.
+- **Dark & Light Themes:** Dark mode by default with `d` keyboard shortcut and navbar theme toggle.
+- **SEO, GEO & AEO Ready:** Per-page metadata, `Blog` / `BlogPosting` / `BreadcrumbList` JSON-LD, `/robots.txt` (allowing search and AI crawlers), `/sitemap.xml`, `/llms.txt`, and `/llms-full.txt`.
+
+## Getting Started
 
 ```bash
-npx shadcn@latest add button
+bun install
+bun run dev
 ```
 
-This will place the ui components in the `components` directory.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Using components
+## Scripts
 
-To use the components in your app, import them as follows:
+- `bun run dev` — Start local development server
+- `bun run build` — Build for production
+- `bun run typecheck` — Run TypeScript type checks (`tsc --noEmit`)
+- `bun run lint` — Run ESLint
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+## Environment Variables
+
+Set `NEXT_PUBLIC_SITE_URL` if deploying to a custom domain (defaults to `https://blog.iamsuraj.me`).
+
+## License
+
+[MIT](./LICENSE)
