@@ -25,6 +25,12 @@ export interface BlogPost {
 export interface FooterLink {
   label: string
   href: string
+  external?: boolean
+}
+
+export interface FooterColumn {
+  title: string
+  links: readonly FooterLink[]
 }
 
 export const SITE_CONFIG = {
@@ -333,10 +339,43 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 ] as const
 
 export const FOOTER_CONFIG = {
+  description:
+    "Notes on Next.js, UI engineering, systems, and real bugs from shipping software.",
+  cta: {
+    label: "Read latest posts",
+    href: "/#articles",
+    secondaryLabel: "Get email updates",
+    secondaryHref: "/#top",
+  },
   copyright: `© ${new Date().getFullYear()} iamsuraj. Built with Next.js & shadcn.`,
-  links: [
-    { label: "GitHub", href: "https://github.com" },
-    { label: "X / Twitter", href: "https://x.com" },
-    { label: "RSS", href: "#rss" },
-  ] satisfies FooterLink[],
+  columns: [
+    {
+      title: "Categories",
+      links: [
+        { label: "All Articles", href: "/#articles" },
+        { label: "Engineering", href: "/#articles" },
+        { label: "Design", href: "/#articles" },
+        { label: "Systems", href: "/#articles" },
+        { label: "Essays", href: "/#articles" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms & Conditions", href: "/terms" },
+        { label: "Cookie Policy", href: "/cookies" },
+        { label: "Disclaimer", href: "/disclaimer" },
+      ],
+    },
+    {
+      title: "Connect",
+      links: [
+        { label: "GitHub", href: "https://github.com", external: true },
+        { label: "X / Twitter", href: "https://x.com", external: true },
+        { label: "Sitemap", href: "/sitemap.xml" },
+        { label: "LLMs.txt", href: "/llms.txt" },
+      ],
+    },
+  ] satisfies readonly FooterColumn[],
 } as const

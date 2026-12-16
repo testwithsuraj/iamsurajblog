@@ -15,6 +15,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   })
 
+  const legalEntries: MetadataRoute.Sitemap = [
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/disclaimer",
+  ].map((path) => ({
+    url: `${SITE_CONFIG.url}${path}`,
+    lastModified: new Date(),
+    changeFrequency: "yearly",
+    priority: 0.3,
+  }))
+
   return [
     {
       url: SITE_CONFIG.url,
@@ -23,5 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...postEntries,
+    ...legalEntries,
   ]
 }

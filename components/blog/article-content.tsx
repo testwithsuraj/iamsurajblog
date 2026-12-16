@@ -1,7 +1,8 @@
 import * as React from "react"
+import Link from "next/link"
 
 function renderInline(text: string): React.ReactNode[] {
-  const tokenRegex = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g
+  const tokenRegex = /(\*\*[^*]+\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)]+\))/g
   const parts = text.split(tokenRegex)
 
   return parts.map((part, index) => {
@@ -13,12 +14,25 @@ function renderInline(text: string): React.ReactNode[] {
       )
     }
 
-    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/)
+    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)]+)\)$/)
     if (linkMatch) {
+      const href = linkMatch[2]
+      if (href.startsWith("/")) {
+        return (
+          <Link
+            key={index}
+            href={href}
+            className="font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80 hover:decoration-primary"
+          >
+            {linkMatch[1]}
+          </Link>
+        )
+      }
+
       return (
         <a
           key={index}
-          href={linkMatch[2]}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80 hover:decoration-primary"
