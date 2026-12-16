@@ -70,6 +70,17 @@ export function Navbar() {
 
       setSubscribed(true)
       setEmail("")
+
+      if (popupOpen) {
+        window.setTimeout(() => {
+          setPopupOpen(false)
+          setSubscribed(false)
+        }, 1200)
+      } else {
+        window.setTimeout(() => {
+          setSubscribed(false)
+        }, 3500)
+      }
     } catch {
       setErrorMessage("Network error. Please try again.")
     } finally {
@@ -116,65 +127,69 @@ export function Navbar() {
             </nav>
           )}
 
-          {/* Right Controls: [Desktop Email Input] -> [Get posts Button] -> [Theme Toggle] */}
+          {/* Right Controls: [Desktop Email Form or Green Confirmed Text] -> [Theme Toggle] */}
           <div className="flex items-center gap-2">
-            {/* Desktop inline email + Notify me */}
-            <form
-              onSubmit={handleSubscribe}
-              className="hidden items-center gap-2 md:flex"
-            >
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                aria-hidden="true"
-                className="sr-only"
-              />
-              <div className="flex h-8 w-44 items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 lg:w-52">
-                <Mail className="size-3.5 shrink-0 text-muted-foreground" />
+            {/* Desktop */}
+            {subscribed ? (
+              <p className="hidden items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 md:inline-flex">
+                <CheckCircle2 className="size-3.5 shrink-0" />
+                <span>{HERO_CONFIG.subscribe.successMessage}</span>
+              </p>
+            ) : (
+              <form
+                onSubmit={handleSubscribe}
+                className="hidden items-center gap-2 md:flex"
+              >
                 <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    if (subscribed) setSubscribed(false)
-                    if (errorMessage) setErrorMessage(null)
-                  }}
-                  placeholder={
-                    subscribed
-                      ? "Saved!"
-                      : errorMessage
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  aria-hidden="true"
+                  className="sr-only"
+                />
+                <div className="flex h-8 w-44 items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 lg:w-52">
+                  <Mail className="size-3.5 shrink-0 text-muted-foreground" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      if (errorMessage) setErrorMessage(null)
+                    }}
+                    placeholder={
+                      errorMessage
                         ? "Try again"
                         : HERO_CONFIG.subscribe.placeholder
-                  }
-                  title={errorMessage ?? undefined}
-                  aria-label="Email address"
-                  className="h-full min-w-0 flex-1 border-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none focus:outline-none focus:ring-0"
-                />
-              </div>
+                    }
+                    title={errorMessage ?? undefined}
+                    aria-label="Email address"
+                    className="h-full min-w-0 flex-1 border-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none focus:outline-none focus:ring-0"
+                  />
+                </div>
 
-              <Button
-                type="submit"
-                size="sm"
-                loading={submitting}
-                className="mb-[3px] h-[29px] rounded-full px-4 font-semibold"
-              >
-                {!submitting && (
-                  <Bell className="size-3.5 origin-top animate-[bell-ring_0.9s_ease-in-out_infinite] motion-reduce:animate-none" />
-                )}
-                <span>
-                  {submitting
-                    ? HERO_CONFIG.subscribe.submittingLabel
-                    : SITE_CONFIG.cta.label}
-                </span>
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  size="sm"
+                  loading={submitting}
+                  className="mb-[3px] h-[29px] rounded-full px-4 font-semibold"
+                >
+                  {!submitting && (
+                    <Bell className="size-3.5 origin-top animate-[bell-ring_0.9s_ease-in-out_infinite] motion-reduce:animate-none" />
+                  )}
+                  <span>
+                    {submitting
+                      ? HERO_CONFIG.subscribe.submittingLabel
+                      : SITE_CONFIG.cta.label}
+                  </span>
+                </Button>
+              </form>
+            )}
 
-            {/* Mobile Get posts button (shown outside only while mobile menu is closed) */}
+            {/* Mobile Notify me button (shown outside only while mobile menu is closed) */}
             {!mobileOpen && (
               <Button
                 type="button"
@@ -187,7 +202,7 @@ export function Navbar() {
               </Button>
             )}
 
-            {/* Theme toggle shifted to the right of the button */}
+            {/* Theme toggle shifted to the right */}
             <Button
               type="button"
               variant="ghost"
@@ -275,6 +290,14 @@ export function Navbar() {
             className="relative w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-xl animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Green confirmation message ABOVE the form heading */}
+            {subscribed && (
+              <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-3.5 shrink-0" />
+                <span>{HERO_CONFIG.subscribe.successMessage}</span>
+              </p>
+            )}
+
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
@@ -319,7 +342,6 @@ export function Navbar() {
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value)
-                    if (subscribed) setSubscribed(false)
                     if (errorMessage) setErrorMessage(null)
                   }}
                   placeholder={HERO_CONFIG.subscribe.placeholder}
@@ -359,13 +381,6 @@ export function Navbar() {
             {errorMessage && (
               <p className="mt-3 text-xs font-medium text-destructive">
                 {errorMessage}
-              </p>
-            )}
-
-            {subscribed && (
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                <CheckCircle2 className="size-3.5" />
-                <span>{HERO_CONFIG.subscribe.successMessage}</span>
               </p>
             )}
           </div>

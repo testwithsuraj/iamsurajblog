@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { CookieBanner } from "@/components/blog/cookie-banner"
 import { HERO_CONFIG, SITE_CONFIG } from "@/config/blog"
 import { cn } from "@/lib/utils"
 
@@ -83,7 +84,10 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <CookieBanner />
+        </ThemeProvider>
       </body>
     </html>
   )
