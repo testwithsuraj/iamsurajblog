@@ -4,8 +4,9 @@ import * as React from "react"
 import { ShieldCheck, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_KEY } from "@/lib/analytics"
 
-const COOKIE_CONSENT_PREFIX = "iamsuraj_cookie_consent="
+const COOKIE_CONSENT_PREFIX = `${COOKIE_CONSENT_KEY}=`
 const emptySubscribe = () => () => {}
 
 function hasCookieDecision(): boolean {
@@ -25,6 +26,9 @@ export function CookieBanner() {
 
   function saveDecision(choice: "accepted" | "rejected") {
     document.cookie = `${COOKIE_CONSENT_PREFIX}${choice}; max-age=31536000; path=/; SameSite=Lax`
+    window.dispatchEvent(
+      new CustomEvent(COOKIE_CONSENT_EVENT, { detail: choice })
+    )
     setDismissed(true)
   }
 

@@ -6,6 +6,7 @@ import { useTheme } from "next-themes"
 import { Bell, CheckCircle2, Mail, Menu, Monitor, Moon, Sun, X } from "lucide-react"
 
 import { HERO_CONFIG, SITE_CONFIG } from "@/config/blog"
+import { trackEvent } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 import { BrandLogo } from "@/components/blog/brand-logo"
 import { Button } from "@/components/ui/button"
@@ -65,11 +66,19 @@ export function Navbar() {
 
       if (!response.ok || !data.ok) {
         setErrorMessage(data.error ?? "Unable to save right now.")
+        trackEvent("newsletter_subscribe", {
+          status: "error",
+          location: popupOpen ? "modal" : "navbar",
+        })
         return
       }
 
       setSubscribed(true)
       setEmail("")
+      trackEvent("newsletter_subscribe", {
+        status: "success",
+        location: popupOpen ? "modal" : "navbar",
+      })
 
       if (popupOpen) {
         window.setTimeout(() => {

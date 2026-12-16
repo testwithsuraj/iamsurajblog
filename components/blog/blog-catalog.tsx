@@ -9,6 +9,7 @@ import {
 } from "@/config/blog"
 import { CategoryFilter } from "@/components/blog/category-filter"
 import { BlogGrid } from "@/components/blog/blog-grid"
+import { trackEvent } from "@/lib/analytics"
 
 export function BlogCatalog() {
   const [activeCategory, setActiveCategory] =
@@ -33,12 +34,17 @@ export function BlogCatalog() {
     return BLOG_POSTS.filter((post) => post.category === activeCategory)
   }, [activeCategory])
 
+  function handleSelectCategory(category: BlogCategory) {
+    setActiveCategory(category)
+    trackEvent("category_filter_selected", { category })
+  }
+
   return (
     <div id="articles" className="flex flex-col gap-6">
       <CategoryFilter
         categories={CATEGORY_OPTIONS}
         activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
+        onSelectCategory={handleSelectCategory}
         counts={counts}
       />
 

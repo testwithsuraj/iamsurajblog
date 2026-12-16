@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator"
 import { Navbar } from "@/components/blog/navbar"
 import { Footer } from "@/components/blog/footer"
 import { Reveal } from "@/components/blog/reveal"
+import { ArticleReadTracker } from "@/components/analytics/article-read-tracker"
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }))
@@ -147,6 +148,11 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <Navbar />
+      <ArticleReadTracker
+        slug={post.slug}
+        title={post.title}
+        category={post.category}
+      />
 
       <main className="mx-auto w-[92%] max-w-6xl flex-1 pt-10 pb-8 sm:w-[90%] sm:pt-14">
         <Reveal>
